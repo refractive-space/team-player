@@ -4,7 +4,7 @@ image:
   registry: docker.io
   repository: refractivespace/team-player
   pullPolicy: IfNotPresent
-  tag: ""  # Overrides the image tag whose default is the chart appVersion
+  tag: "main"  # Overrides the image tag whose default is the chart appVersion
 
 imagePullSecrets: []
 nameOverride: ""

@@ -15,6 +15,7 @@ pub struct AlertmanagerWebhook {
     pub common_labels: HashMap<String, String>,
     pub common_annotations: HashMap<String, String>,
 
+    #[serde(rename = "externalURL")]
     pub external_url: String,
     pub alerts: Vec<Alert>,
 }
@@ -27,7 +28,7 @@ pub struct Alert {
     pub annotations: HashMap<String, String>,
     pub starts_at: String,
     pub ends_at: String,
-    #[serde(default)]
+    #[serde(default, rename = "generatorURL")]
     pub generator_url: String,
     #[serde(default)]
     pub fingerprint: String,
