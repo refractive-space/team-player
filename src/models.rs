@@ -99,6 +99,7 @@ pub struct MsTeamsProperties {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type")]
+#[allow(dead_code)]
 pub enum CardElement {
     Container(Container),
     TextBlock(TextBlock),
