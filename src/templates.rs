@@ -8,10 +8,10 @@ pub fn build_adaptive_card(webhook: &AlertmanagerWebhook) -> AdaptiveCardPayload
     // Build the title with emoji indicators
     let mut title_parts = Vec::new();
     if firing_count > 0 {
-        title_parts.push(format!("FIRING: {}] 🔥", firing_count));
+        title_parts.push(format!("FIRING: {firing_count}] 🔥"));
     }
     if resolved_count > 0 {
-        title_parts.push(format!("RESOLVED: {}] ✅", resolved_count));
+        title_parts.push(format!("RESOLVED: {resolved_count}] ✅"));
     }
 
     let alertname = webhook.alertname().unwrap_or("Alert");
@@ -49,7 +49,7 @@ pub fn build_adaptive_card(webhook: &AlertmanagerWebhook) -> AdaptiveCardPayload
     let mut summary_items = vec![
         CardElement::TextBlock(TextBlock {
             id: Some("alert-summary-description".to_string()),
-            text: format!("{} alerts are firing", firing_count),
+            text: format!("{firing_count} alerts are firing"),
             wrap: Some(true),
             weight: None,
             size: None,
@@ -140,7 +140,7 @@ fn build_alert_container(alert: &Alert, index: usize, _alert_type: &str) -> Card
 
     let mut items = vec![
         CardElement::TextBlock(TextBlock {
-            id: Some(format!("alert-{}-summary", index)),
+            id: Some(format!("alert-{index}-summary")),
             text: alertname.to_string(),
             wrap: Some(true),
             weight: Some("Bolder".to_string()),
@@ -150,7 +150,7 @@ fn build_alert_container(alert: &Alert, index: usize, _alert_type: &str) -> Card
             spacing: None,
         }),
         CardElement::TextBlock(TextBlock {
-            id: Some(format!("alert-{}-description", index)),
+            id: Some(format!("alert-{index}-description")),
             text: description.to_string(),
             wrap: Some(true),
             weight: Some("Lighter".to_string()),
@@ -201,18 +201,18 @@ fn build_alert_container(alert: &Alert, index: usize, _alert_type: &str) -> Card
     ];
 
     items.push(CardElement::ActionSet(ActionSet {
-        id: Some(format!("alert-{}-actions", index)),
+        id: Some(format!("alert-{index}-actions")),
         actions,
     }));
 
     CardElement::Container(Container {
-        id: Some(format!("{}-alerts-container", index)),
+        id: Some(format!("{index}-alerts-container")),
         padding: Some("None".to_string()),
         separator: Some(true),
         style: None,
         is_visible: Some(true),
         items: vec![CardElement::Container(Container {
-            id: Some(format!("alert-{}-msg-container", index)),
+            id: Some(format!("alert-{index}-msg-container")),
             padding: Some("None".to_string()),
             separator: Some(true),
             style: None,
@@ -242,5 +242,5 @@ fn build_silence_url(labels: &std::collections::HashMap<String, String>, externa
     }
 
     let filter = filter_parts.join("");
-    format!("{}/#/silences/new?filter=%7B{}%7D", external_url, filter)
+    format!("{external_url}/#/silences/new?filter=%7B{filter}%7D")
 }

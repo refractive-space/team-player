@@ -13,7 +13,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 
 # Build the application
-RUN cargo build --release
+RUN cargo build --release --config net.git-fetch-with-cli=true
 
 # Runtime stage
 FROM alpine:3.21
