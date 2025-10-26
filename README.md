@@ -1,3 +1,5 @@
+[![Docker](https://github.com/refractive-space/team-player/actions/workflows/docker-publish.yml/badge.svg?branch=main)](https://github.com/refractive-space/team-player/actions/workflows/docker-publish.yml)
+
 # team-player
 
 Alertmanager webhook transformer that converts Prometheus alerts to Microsoft Teams Adaptive Cards.
