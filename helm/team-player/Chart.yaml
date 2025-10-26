@@ -1,0 +1,17 @@
+apiVersion: v2
+name: team-player
+description: Alertmanager webhook transformer for Microsoft Teams
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - prometheus
+  - alertmanager
+  - teams
+  - webhook
+  - monitoring
+home: https://github.com/refractive-space/team-player
+sources:
+  - https://github.com/refractive-space/team-player
+maintainers:
+  - name: refractive-space

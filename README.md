@@ -47,7 +47,96 @@ docker build -t team-player:latest .
 
 ## Kubernetes Deployment
 
-See `kubernetes/apps/monitoring/team-player/` for Kubernetes manifests.
+### Helm Chart
+
+Install using Helm:
+
+```bash
+# Add the repository (if published to a Helm repo)
+helm repo add refractive-space https://refractive-space.github.io/helm-charts
+helm repo update
+
+# Install the chart
+helm install team-player refractive-space/team-player \
+  --set teams.webhookUrl="https://your-power-automate-webhook-url"
+```
+
+Or install from the local chart:
+
+```bash
+# Install from local chart
+helm install team-player ./helm/team-player \
+  --set teams.webhookUrl="https://your-power-automate-webhook-url"
+
+# Or use an existing secret
+kubectl create secret generic team-player-webhook \
+  --from-literal=webhookUrl="https://your-power-automate-webhook-url"
+
+helm install team-player ./helm/team-player \
+  --set teams.existingSecret="team-player-webhook"
+```
+
+### Helm Chart Configuration
+
+Key configuration options in `values.yaml`:
+
+```yaml
+# Teams webhook configuration
+teams:
+  webhookUrl: ""  # Set via --set or use existingSecret
+  existingSecret: ""  # Name of existing secret containing webhookUrl
+  existingSecretKey: "webhookUrl"
+
+# Resource limits
+resources:
+  limits:
+    cpu: 200m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 64Mi
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: "nginx"
+  hosts:
+    - host: team-player.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+# Autoscaling
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+```
+
+See [helm/team-player/values.yaml](helm/team-player/values.yaml) for all configuration options.
+
+### Manual Kubernetes Manifests
+
+See `kubernetes/apps/monitoring/team-player/` for raw Kubernetes manifests.
+
+## Alertmanager Configuration
+
+Configure Alertmanager to send alerts to team-player:
+
+```yaml
+receivers:
+- name: 'team-player'
+  webhook_configs:
+  - url: 'http://team-player.monitoring.svc.cluster.local:8080/webhook'
+    send_resolved: true
+
+route:
+  receiver: 'team-player'
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 12h
+```
 
 ## Testing
 
