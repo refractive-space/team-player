@@ -1,0 +1,64 @@
+# team-player
+
+Alertmanager webhook transformer that converts Prometheus alerts to Microsoft Teams Adaptive Cards.
+
+## Features
+
+- Receives Alertmanager webhook payloads
+- Transforms alerts into Adaptive Card format for Microsoft Teams
+- Color-coded alerts (Attention for firing, Good for resolved)
+- Shows firing and resolved alert counts with emoji indicators
+- Expandable sections for labels and annotations
+- Action buttons for silencing alerts and viewing in Prometheus
+- Structured JSON logging with tracing
+- Health check endpoint
+
+## Building
+
+```bash
+cargo build --release
+```
+
+## Running Locally
+
+```bash
+export TEAMS_WEBHOOK_URL="https://your-power-automate-webhook-url"
+cargo run
+```
+
+## Docker Build
+
+```bash
+docker build -t team-player:latest .
+```
+
+## Environment Variables
+
+- `BIND_ADDR` - Server bind address (default: `0.0.0.0:8080`)
+- `TEAMS_WEBHOOK_URL` - Microsoft Teams Power Automate webhook URL (required)
+- `RUST_LOG` - Logging level (default: `team_player=debug,actix_web=info`)
+
+## API Endpoints
+
+- `GET /health` - Health check endpoint
+- `POST /webhook` - Alertmanager webhook receiver
+
+## Kubernetes Deployment
+
+See `kubernetes/apps/monitoring/team-player/` for Kubernetes manifests.
+
+## Testing
+
+Send a test Alertmanager webhook:
+
+```bash
+curl -X POST http://localhost:8080/webhook \
+  -H "Content-Type: application/json" \
+  -d @test-alert.json
+```
+
+## References
+
+- [go-teams-notify](https://github.com/atc0005/go-teams-notify)
+- [prometheus-msteams](https://github.com/prometheus-msteams/prometheus-msteams)
+- [Adaptive Cards Schema](https://adaptivecards.io/schemas/adaptive-card.json)
