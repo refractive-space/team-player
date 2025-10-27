@@ -1,0 +1,118 @@
+replicaCount: 1
+
+image:
+  registry: docker.io
+  repository: refractivespace/team-player
+  pullPolicy: IfNotPresent
+  tag: "main"  # Overrides the image tag whose default is the chart appVersion
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+    # nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: team-player.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+    # - secretName: team-player-tls
+    #   hosts:
+    #     - team-player.example.com
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 64Mi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  timeoutSeconds: 5
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Additional volumes on the output Deployment definition.
+volumes: []
+# - name: tmp
+#   emptyDir: {}
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+# - name: tmp
+#   mountPath: /tmp
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Application configuration
+config:
+  # Server bind address
+  bindAddr: "0.0.0.0:8080"
+  # Logging configuration
+  logLevel: "team_player=info,actix_web=info"
+
+# Teams webhook configuration
+teams:
+  # Microsoft Teams webhook URL (required)
+  # You can set this via --set teams.webhookUrl or create a secret
+  webhookUrl: ""
+  # Alternatively, use an existing secret
+  existingSecret: ""
+  existingSecretKey: "webhookUrl"
