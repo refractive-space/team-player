@@ -6,14 +6,22 @@ RUN apk add --no-cache musl-dev openssl-dev openssl-libs-static pkgconfig
 
 WORKDIR /build
 
-# Copy manifests
+# Copy manifests first for dependency caching
 COPY Cargo.toml Cargo.lock ./
 
-# Copy source
+# Create a dummy main.rs to build dependencies
+RUN mkdir -p src && \
+    echo "fn main() {}" > src/main.rs && \
+    cargo build --release && \
+    rm -rf src
+
+# Now copy the real source code
 COPY src ./src
 
-# Build the application
-RUN cargo build --release --config net.git-fetch-with-cli=true
+# Build the application (dependencies are cached)
+# Touch main.rs to ensure it rebuilds after dummy
+RUN touch src/main.rs && \
+    cargo build --release
 
 # Runtime stage
 FROM alpine:3.21
